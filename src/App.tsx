@@ -1,7 +1,8 @@
 import { ArrowUpRight, Check, Copy, X } from "lucide-react";
-import { useLayoutEffect, useRef, useState } from "react";
-import CaseStudyPage from "./CaseStudyPage";
-import { getCaseStudy } from "./caseStudies";
+import { lazy, Suspense, useLayoutEffect, useRef, useState } from "react";
+import Picture from "./Picture";
+
+const CaseStudyRoute = lazy(() => import("./CaseStudyPage"));
 
 const EMAIL = "tomiwa@ariyibitomiwa.com";
 const TESTIMONIALS = [
@@ -123,8 +124,13 @@ const PROJECTS = [
 
 export default function App() {
   const match = window.location.pathname.match(/^\/work\/([^/]+)\/?$/);
-  const study = match ? getCaseStudy(match[1]) : undefined;
-  if (study) return <CaseStudyPage study={study} />;
+  if (match) {
+    return (
+      <Suspense fallback={<div className="min-h-screen bg-white" />}>
+        <CaseStudyRoute slug={match[1]} />
+      </Suspense>
+    );
+  }
   return <Home />;
 }
 
@@ -177,9 +183,11 @@ function Home() {
             onClick={() => setIsLightboxOpen(true)}
           >
             <img
-              src="/avatar.png"
+              src="/img/avatar-176.webp"
               alt="Ariyibi Tomiwa"
-              loading="lazy"
+              width={88}
+              height={88}
+              fetchPriority="high"
               className="w-full h-full object-cover"
             />
           </div>
@@ -220,13 +228,13 @@ function Home() {
                   className="group cursor-pointer block"
                 >
                   <div className="relative mb-4 overflow-hidden rounded-none sm:rounded-[24px] bg-gray-100 -mx-6 sm:mx-0">
-                    <img
+                    <Picture
                       src={project.coverUrl}
                       alt={project.title}
                       width={1600}
                       height={1000}
                       loading={project.id < 2 ? "eager" : "lazy"}
-                      decoding="async"
+                      fetchPriority={project.id === 0 ? "high" : "auto"}
                       className="w-full h-auto aspect-[16/10] block object-cover rounded-none sm:rounded-[24px] transition-transform duration-500 group-hover:scale-[1.02]"
                     />
                   </div>
@@ -545,7 +553,7 @@ function Home() {
 
             <div className="w-full aspect-square rounded-full overflow-hidden">
               <img
-                src="/avatar.png"
+                src="/img/avatar-344.webp"
                 alt="Ariyibi Tomiwa Enlarge"
                 loading="lazy"
                 className="w-full h-full object-cover object-top"

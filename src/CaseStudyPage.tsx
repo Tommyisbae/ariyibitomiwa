@@ -1,8 +1,10 @@
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { useEffect } from "react";
-import { CASE_STUDIES, type CaseStudy } from "./caseStudies";
+import { CASE_STUDIES, getCaseStudy, type CaseStudy } from "./caseStudies";
+import LazyVideo from "./LazyVideo";
+import Picture from "./Picture";
 
-export default function CaseStudyPage({ study }: { study: CaseStudy }) {
+function CaseStudyPage({ study }: { study: CaseStudy }) {
   useEffect(() => {
     window.scrollTo(0, 0);
     document.title = `${study.title} case study | Ariyibi Tomiwa`;
@@ -31,7 +33,7 @@ export default function CaseStudyPage({ study }: { study: CaseStudy }) {
         </header>
 
         <figure className="mb-12 overflow-hidden rounded-2xl bg-gray-100 md:rounded-3xl">
-          <img src={study.hero} alt={`${study.title} project overview`} fetchPriority="high" className="block h-auto w-full" />
+          <Picture src={study.hero} alt={`${study.title} project overview`} fetchPriority="high" sizes="(min-width: 1080px) 1000px, 100vw" className="block h-auto w-full" />
         </figure>
 
         <dl className="mb-16 grid grid-cols-2 gap-6 border-b border-gray-200 pb-10 md:grid-cols-4">
@@ -56,7 +58,7 @@ export default function CaseStudyPage({ study }: { study: CaseStudy }) {
               {sectionIndex === study.sections.length - 1 && (
                 <figure className="mt-12 md:mt-16">
                   <a href={study.currentCapture} target="_blank" rel="noreferrer" aria-label={`Open full-size ${study.title} website screenshot`} className="block overflow-hidden rounded-2xl border border-gray-200">
-                    <img src={study.currentCapture} alt={`${study.title} live website captured in November 2026`} loading="lazy" width={1265} height={712} className="block h-auto w-full" />
+                    <Picture src={study.currentCapture} alt={`${study.title} live website captured in November 2026`} loading="lazy" width={1265} height={712} sizes="(min-width: 1080px) 1000px, 100vw" className="block h-auto w-full" />
                   </a>
                 </figure>
               )}
@@ -70,10 +72,10 @@ export default function CaseStudyPage({ study }: { study: CaseStudy }) {
               <figure key={item.src}>
                 <div className="overflow-hidden rounded-2xl bg-gray-100 md:rounded-3xl">
                   {item.src.endsWith(".mp4") ? (
-                    <video src={item.src} autoPlay muted loop controls playsInline preload="metadata" className="block h-auto w-full" aria-label={`${study.title} project walkthrough`} />
+                    <LazyVideo src={item.src} label={`${study.title} project walkthrough`} />
                   ) : (
                     <a href={item.src} target="_blank" rel="noreferrer" aria-label={`Open ${study.title} design detail ${imageIndex + 1}`}>
-                      <img src={item.src} alt={item.caption} loading="lazy" className="block h-auto w-full" />
+                      <Picture src={item.src} alt={item.caption} loading="lazy" sizes="(min-width: 1080px) 1000px, 100vw" className="block h-auto w-full" />
                     </a>
                   )}
                 </div>
@@ -105,4 +107,13 @@ export default function CaseStudyPage({ study }: { study: CaseStudy }) {
       </main>
     </div>
   );
+}
+
+export default function CaseStudyRoute({ slug }: { slug: string }) {
+  const study = getCaseStudy(slug);
+  if (!study) {
+    window.location.replace("/");
+    return null;
+  }
+  return <CaseStudyPage study={study} />;
 }
