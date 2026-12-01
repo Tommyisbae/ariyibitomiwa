@@ -11,10 +11,10 @@ const EIGHTH = BEAT / 2;
 // Flowing piano in A major: F#m, D, A, E (MIDI notes).
 // lh = left-hand rolling arpeggio, rh = notes the melody can land on.
 const CHORDS = [
-  { lh: [42, 49, 54, 57, 61, 57, 54, 49], rh: [69, 71, 73, 76, 78] },
-  { lh: [38, 45, 50, 54, 57, 54, 50, 45], rh: [66, 69, 71, 73, 74] },
-  { lh: [45, 52, 57, 61, 64, 61, 57, 52], rh: [68, 69, 71, 73, 76] },
-  { lh: [40, 47, 52, 56, 59, 56, 52, 47], rh: [64, 66, 68, 71, 73] },
+  { lh: [42, 49, 54, 57, 61, 57, 54, 49], rh: [66, 69, 73, 78, 81] }, // F#m
+  { lh: [38, 45, 50, 54, 57, 54, 50, 45], rh: [66, 69, 74, 78, 81] }, // D
+  { lh: [45, 52, 57, 61, 64, 61, 57, 52], rh: [64, 69, 73, 76, 81] }, // A
+  { lh: [40, 47, 52, 56, 59, 56, 52, 47], rh: [64, 68, 71, 76, 80] }, // E
 ];
 
 const hz = (midi: number) => 440 * Math.pow(2, (midi - 69) / 12);
@@ -92,7 +92,6 @@ export class AmbientEngine {
       const osc = ctx.createOscillator();
       osc.type = "sine";
       osc.frequency.value = f * mult;
-      osc.detune.value = (Math.random() - 0.5) * 5;
       const g = ctx.createGain();
       g.gain.value = amp;
       osc.connect(g).connect(env);
@@ -108,11 +107,16 @@ export class AmbientEngine {
       const t = this.nextBarTime;
       const chord = CHORDS[this.bar % CHORDS.length];
 
-      // Left hand: eight rolling eighth notes, held like a sustain pedal.
+      // Every note is released at the chord change, like lifting the pedal,
+      // so nothing rings on into the next chord.
+      const barEnd = t + BAR + 0.25;
+      const hold = (start: number, wanted: number) => Math.max(0.3, Math.min(wanted, barEnd - start));
+
+      // Left hand: eight rolling eighth notes.
       chord.lh.forEach((midi, i) => {
-        const loose = (Math.random() - 0.5) * 0.02;
+        const start = t + i * EIGHTH + (Math.random() - 0.5) * 0.015;
         const accent = i === 0 ? 0.075 : i % 2 === 0 ? 0.05 : 0.04;
-        this.piano(midi, t + i * EIGHTH + loose, accent, 2.6);
+        this.piano(midi, start, accent, hold(start, 2.6));
       });
 
       // Right hand: a melody that moves by step, with a held note to breathe.
@@ -123,8 +127,8 @@ export class AmbientEngine {
       for (const beat of rhythm) {
         const step = Math.random() < 0.65 ? (Math.random() < 0.5 ? 1 : -1) : 0;
         this.melody = Math.max(0, Math.min(chord.rh.length - 1, this.melody + step));
-        const loose = (Math.random() - 0.5) * 0.03;
-        this.piano(chord.rh[this.melody], t + beat * BEAT + loose, 0.075 + Math.random() * 0.03, 3);
+        const start = t + beat * BEAT + (Math.random() - 0.5) * 0.02;
+        this.piano(chord.rh[this.melody], start, 0.075 + Math.random() * 0.03, hold(start, 3));
       }
 
       this.bar += 1;

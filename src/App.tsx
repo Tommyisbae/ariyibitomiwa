@@ -1,4 +1,4 @@
-import { ArrowUpRight, Briefcase, CalendarDays, Check, Copy, Linkedin, Mail, X } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Check, Copy, Linkedin, Mail, X } from "lucide-react";
 import { lazy, Suspense, useLayoutEffect, useRef, useState } from "react";
 import Picture from "./Picture";
 
@@ -54,9 +54,21 @@ function XIcon({ className }: { className?: string }) {
   );
 }
 
+function ContraIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0.6 48.6 35.1 35.1" fill="currentColor" className={className} aria-hidden="true">
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M 13.108906,54.659 C 11.42086,57.233245 9.2111482,59.435236 6.6246707,61.115545 4.798162,62.364352 2.7958233,63.379936 0.66145902,64.114871 v 0.589263 H 16.711083 V 48.646201 h -0.564886 c -0.739314,2.151752 -1.767889,4.172117 -3.037933,6.012799 z m 6.517106,-6.012799 v 16.126828 h 16.051522 v -0.589262 c -2.133722,-0.73479 -4.134761,-1.750505 -5.96327,-2.999311 -2.583879,-1.68031 -4.795547,-3.8823 -6.48349,-6.456546 -1.28362,-1.859993 -2.320558,-3.903552 -3.061916,-6.081709 z M 35.677534,67.534694 H 19.626012 v 16.126987 h 0.542846 c 0.741358,-2.177658 1.777566,-4.221757 3.061916,-6.081794 1.687943,-2.574246 3.900195,-4.77628 6.48349,-6.456487 1.828509,-1.249464 3.829548,-2.264507 5.96327,-2.999297 z M 16.711667,83.661681 V 67.60359 H 0.66210306 v 0.589408 c 2.13372024,0.73479 4.13670114,1.750417 5.96320984,2.999297 2.5858353,1.680208 4.7955471,3.882972 6.4842351,6.456487 1.270059,1.84077 2.297919,3.860493 3.037963,6.012169 h 0.564886 z"
+      />
+    </svg>
+  );
+}
+
 const ABOUT_LINKS = [
   { label: "LinkedIn", href: "https://www.linkedin.com/in/ariyibi-tomiwa/", icon: Linkedin },
-  { label: "Contra", href: "https://contra.com/ariyibi_tomiwa/work", icon: Briefcase },
+  { label: "Contra", href: "https://contra.com/ariyibi_tomiwa/work", icon: ContraIcon },
   { label: "X", href: "https://x.com/tommy_is_bae", icon: XIcon },
   { label: "Mail", href: `mailto:${EMAIL}`, icon: Mail },
   { label: "Book a call", href: BOOKING_URL, icon: CalendarDays },
@@ -182,12 +194,12 @@ function Home() {
         href="https://experts.webflow.com/profile/ariyibi-tomiwa"
         target="_blank"
         rel="noreferrer"
-        className="fixed right-4 bottom-4 md:right-6 md:bottom-6 z-50 group"
+        className="fixed right-3 bottom-3 md:right-5 md:bottom-5 z-50 group opacity-90 hover:opacity-100 transition-opacity"
       >
         <img
           src="/certified_partner_badge_white.avif"
           alt="Certified Webflow Partner Badge"
-          className="h-[32px] md:h-[40px] w-auto drop-shadow-sm group-hover:-translate-y-1 transition-transform duration-300 transform-gpu"
+          className="h-[26px] md:h-[28px] w-auto drop-shadow-sm group-hover:-translate-y-1 transition-transform duration-300 transform-gpu"
         />
       </a>
 
