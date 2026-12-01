@@ -1,15 +1,68 @@
 @import "tailwindcss";
 
-@theme {
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #ffffff;
+  --surface: #f2f2f1;
+  --surface-2: #e5e5e4;
+  --line: #f0f0ef;
+  --line-2: #e5e5e4;
+  --fg: #111111;
+  --body: #4a4a4a;
+  --muted: #6b6b6b;
+  --subtle: #9c9c9c;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0e0e10;
+  --surface: #1a1a1d;
+  --surface-2: #242428;
+  --line: #1f1f23;
+  --line-2: #2c2c31;
+  --fg: #ededed;
+  --body: #a9a9ae;
+  --muted: #8c8c92;
+  --subtle: #66666c;
+  color-scheme: dark;
+}
+
+@theme inline {
   --font-sans: "Geist Variable", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-fg: var(--fg);
+  --color-body: var(--body);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
 }
 
 body {
   font-family: var(--font-sans);
-  background-color: #FAFAFA;
-  color: #111111;
-  font-size: 16px;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-size: 15px;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Smooth colour change only while switching themes. */
+.theme-transition,
+.theme-transition *,
+.theme-transition *::before,
+.theme-transition *::after {
+  transition: background-color 0.5s ease, border-color 0.5s ease, color 0.5s ease,
+    fill 0.5s ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-transition,
+  .theme-transition * {
+    transition: none !important;
+  }
 }
 
 @layer base {

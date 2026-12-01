@@ -1,8 +1,9 @@
-import { ArrowUpRight, Check, Copy, X } from "lucide-react";
+import { ArrowUpRight, Briefcase, CalendarDays, Check, Copy, Linkedin, Mail, X } from "lucide-react";
 import { lazy, Suspense, useLayoutEffect, useRef, useState } from "react";
 import Picture from "./Picture";
 
 const CaseStudyRoute = lazy(() => import("./CaseStudyPage"));
+const Controls = lazy(() => import("./Controls"));
 
 const EMAIL = "tomiwa@ariyibitomiwa.com";
 const TESTIMONIALS = [
@@ -41,13 +42,32 @@ const SOCIALS = [
   { label: "X", handle: "@tommy_is_bae", href: "https://x.com/tommy_is_bae" },
 ];
 
+const L =
+  "font-medium text-fg underline decoration-transparent underline-offset-4 transition-colors hover:decoration-current";
+const B = "font-medium text-fg";
+
+function XIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
+      <path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78L17.75 3Zm-1.08 16.2h1.7L7.4 4.73H5.58L16.67 19.2Z" />
+    </svg>
+  );
+}
+
+const ABOUT_LINKS = [
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/ariyibi-tomiwa/", icon: Linkedin },
+  { label: "Contra", href: "https://contra.com/ariyibi_tomiwa/work", icon: Briefcase },
+  { label: "X", href: "https://x.com/tommy_is_bae", icon: XIcon },
+  { label: "Mail", href: `mailto:${EMAIL}`, icon: Mail },
+  { label: "Book a call", href: BOOKING_URL, icon: CalendarDays },
+];
+
 const PROJECTS = [
   {
     id: 0,
     title: "Riverlight",
     caseStudy: "riverlight",
-    description:
-      "Brand system and website for a firm that builds and backs service businesses.",
+    description: "Brand System & Website for an Operator-Led Investment Firm",
     coverUrl: "/projects/riverlight.jpg",
     liveUrl: "https://www.riverlight.co/",
   },
@@ -55,8 +75,7 @@ const PROJECTS = [
     id: 1,
     title: "Climb",
     caseStudy: "climb",
-    description:
-      "Website design and design system for a Databricks-native AI consultancy.",
+    description: "Design System & Web Platform for an AI Consultancy",
     coverUrl: "/projects/climb.jpg",
     liveUrl: "https://climb.ai/",
   },
@@ -64,7 +83,7 @@ const PROJECTS = [
     id: 8,
     title: "Unmind",
     caseStudy: "unmind",
-    description: "A 50+ page Webflow build and CMS for a workplace wellbeing platform.",
+    description: "Enterprise Design System & 50+ Page Web Platform",
     coverUrl: "/projects/unmind.avif",
     liveUrl: "https://unmind.com/",
   },
@@ -72,7 +91,7 @@ const PROJECTS = [
     id: 2,
     title: "Intryc AI",
     caseStudy: "intryc",
-    description: "Web design and Webflow build for an AI support-QA platform.",
+    description: "Brand & Product Launch Site for an AI QA Platform",
     coverUrl: "/projects/intryc.jpg",
     liveUrl: "https://www.intryc.com/",
   },
@@ -80,8 +99,7 @@ const PROJECTS = [
     id: 3,
     title: "Tandem",
     caseStudy: "tandem",
-    description:
-      "Web design and Webflow build for a multifamily real-estate firm.",
+    description: "CMS-Driven Property Platform for a Multifamily Real-Estate Firm",
     coverUrl: "/projects/tandem.jpg",
     liveUrl: "https://www.thetandemco.com/",
   },
@@ -89,8 +107,7 @@ const PROJECTS = [
     id: 4,
     title: "TRACKSIDE",
     caseStudy: "trackside",
-    description:
-      "Web design, motion and Webflow build for a motorsport hospitality brand.",
+    description: "Live Events Platform & Booking Flow for Motorsport Hospitality",
     coverUrl: "/projects/trackside.jpg",
     liveUrl: "https://trackside.vip/",
   },
@@ -98,8 +115,7 @@ const PROJECTS = [
     id: 5,
     title: "Mono AI",
     caseStudy: "mono-ai",
-    description:
-      "Concept site for an AI productivity platform, built in Webflow.",
+    description: "Product Launch Concept for an AI Productivity Tool",
     coverUrl: "/projects/mono-ai.jpg",
     liveUrl: "https://mono-ai-e3cdb7.webflow.io/",
   },
@@ -107,8 +123,7 @@ const PROJECTS = [
     id: 6,
     title: "Cameron Gawley",
     caseStudy: "cameron-gawley",
-    description:
-      "Personal site and CMS for an operator behind $500M+ in client revenue.",
+    description: "Content Hub & Lead-Gen System for a DTC Growth Operator",
     coverUrl: "/projects/cameron-gawley.jpg",
     liveUrl: "https://www.camerongawley.com/",
   },
@@ -116,7 +131,7 @@ const PROJECTS = [
     id: 7,
     title: "Haven Oaks",
     caseStudy: "haven-oaks",
-    description: "Web design and Webflow build for a London home-care agency.",
+    description: "Accessible Care Services Site, Designed & Shipped in One Week",
     coverUrl: "/projects/haven-oaks.jpg",
     liveUrl: "https://www.havenoakscareservices.com/",
   },
@@ -126,7 +141,7 @@ export default function App() {
   const match = window.location.pathname.match(/^\/work\/([^/]+)\/?$/);
   if (match) {
     return (
-      <Suspense fallback={<div className="min-h-screen bg-white" />}>
+      <Suspense fallback={<div className="min-h-screen bg-bg" />}>
         <CaseStudyRoute slug={match[1]} />
       </Suspense>
     );
@@ -160,7 +175,8 @@ function Home() {
   const handleTabChange = (tab: string) => setActiveTab(tab);
 
   return (
-    <div className="min-h-screen bg-white relative">
+    <div className="min-h-screen bg-bg relative">
+      <Suspense fallback={null}><Controls /></Suspense>
       {/* Fixed Webflow Partner Badge */}
       <a
         href="https://experts.webflow.com/profile/ariyibi-tomiwa"
@@ -191,23 +207,23 @@ function Home() {
               className="w-full h-full object-cover"
             />
           </div>
-          <h1 className="text-3xl font-medium mb-2">Ariyibi Tomiwa</h1>
-          <div className="flex items-center text-gray-600">
-            <span>Web Designer & Webflow Developer</span>
+          <h1 className="text-[22px] font-medium tracking-[-0.02em] mb-1.5">Ariyibi Tomiwa</h1>
+          <div className="flex items-center text-[14px] text-muted">
+            <span className="text-balance">Design Engineer • AI Interfaces, Web Apps & Launch Sites</span>
           </div>
         </section>
 
         {/* Navigation Wrapper */}
         <section className="flex justify-center mb-16">
-          <div className="inline-flex bg-[#F2F2F1] p-1 rounded-[12px] sm:rounded-[16px]">
+          <div className="inline-flex bg-surface p-1 rounded-[12px] sm:rounded-[16px]">
             {["Work", "About", "Contact"].map((tab) => (
               <button
                 key={tab}
                 onClick={() => handleTabChange(tab)}
-                className={`px-6 sm:px-8 py-2.5 rounded-[8px] sm:rounded-[12px] text-base transition-colors ${
+                className={`px-6 sm:px-8 py-2.5 rounded-[8px] sm:rounded-[12px] text-[14px] transition-colors ${
                   activeTab === tab
-                    ? "bg-white text-black font-medium shadow-sm"
-                    : "text-gray-500 font-normal hover:text-black"
+                    ? "bg-bg text-fg font-medium shadow-sm"
+                    : "text-muted font-normal hover:text-fg"
                 }`}
               >
                 {tab}
@@ -227,7 +243,7 @@ function Home() {
                   key={project.id}
                   className="group cursor-pointer block"
                 >
-                  <div className="relative mb-4 overflow-hidden rounded-none sm:rounded-[24px] bg-gray-100 -mx-6 sm:mx-0">
+                  <div className="relative mb-4 overflow-hidden rounded-none sm:rounded-[24px] bg-surface -mx-6 sm:mx-0">
                     <Picture
                       src={project.coverUrl}
                       alt={project.title}
@@ -239,54 +255,67 @@ function Home() {
                     />
                   </div>
                   <div className="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
-                    <h2 className="text-[20px] font-medium tracking-tight text-gray-900">
+                    <h2 className="text-[16px] font-medium tracking-tight text-fg">
                       {project.title}
                     </h2>
 
                   </div>
-                  <p className="text-[14px] text-gray-600">
+                  <p className="text-[14px] text-body">
                     {project.description}
                   </p>
-                  <span className="mt-4 inline-flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-[13px] font-medium group-hover:bg-gray-100">Read case study <ArrowUpRight className="h-4 w-4" aria-hidden="true" /></span>
+                  <span className="mt-4 inline-flex items-center gap-2 rounded-lg border border-line-2 px-3 py-2 text-[13px] font-medium group-hover:bg-surface">Read case study <ArrowUpRight className="h-4 w-4" aria-hidden="true" /></span>
                 </a>
               ))}
           </section>
 
           <section
             hidden={activeTab !== "About"}
-            className="space-y-12 text-[16px] text-[#4A4A4A] leading-relaxed">
-              <div className="space-y-4">
-                <h3 className="text-[12px] font-medium text-[#A0A0A0] uppercase tracking-wider mb-2">
-                  Summary
-                </h3>
+            className="space-y-12 text-[15px] text-body leading-relaxed">
+              <div className="space-y-5 leading-[1.75]">
+                <p>I’m a design engineer based in Lagos, Nigeria.</p>
                 <p>
-                  I’m a web designer and Webflow developer with seven years
-                  of experience across SaaS and B2B websites, including
-                  AssetIntel, Climb AI and Riverlight. I connect design with
-                  implementation, from responsive page systems and CMS architecture
-                  to launch planning and team handoff.
+                  I love designing and building websites that feel considered
+                  from the first scroll to the last line of code. I care about
+                  the details most people never notice: clean structure, a CMS a
+                  team can actually run, and motion that earns its place.
                 </p>
                 <p>
-                  When I'm not working, you can usually find me reading a
-                  book, playing football, or at the gym.
+                  Recently, I built <a href="/work/riverlight" className={L}>Riverlight</a>, a
+                  brand system and website for a firm that backs service
+                  businesses, and <a href="/work/unmind" className={L}>Unmind</a>, an
+                  enterprise design system and 50+ page web platform.
                 </p>
-                <div className="pt-2 flex items-center gap-4">
-                  <a
-                    href="https://www.linkedin.com/in/ariyibi-tomiwa/"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex items-center gap-2 px-3 py-1.5 bg-[#F2F2F1] hover:bg-[#E5E5E4] transition-colors rounded-[8px] text-[14px] text-black font-medium"
-                  >
-                    <span className="text-white bg-[#0A66C2] px-1 py-0.5 rounded-[4px] text-[10px] font-bold leading-none flex items-center shrink-0">
-                      IN
-                    </span>
-                    View my LinkedIn
-                  </a>
+                <p>
+                  Previously, I worked at <b className={B}>AssetIntel</b>,{" "}
+                  <b className={B}>Murals.ng</b> and <b className={B}>Brandsmits</b>,
+                  and partnered with 15+ startups through{" "}
+                  <a href="https://contra.com/ariyibi_tomiwa/work" target="_blank" rel="noreferrer" className={L}>Contra</a>, including
+                  YC-backed <a href="/work/intryc" className={L}>Intryc</a> and AI consultancy{" "}
+                  <a href="/work/climb" className={L}>Climb</a>. My work spans brand systems,
+                  launch sites and CMS-driven web platforms.
+                </p>
+                <p>
+                  I’m currently open to full-time design engineering roles and
+                  select freelance work, ideally with AI and SaaS teams who hold a
+                  high bar for craft and product quality.
+                </p>
+                <div className="flex flex-wrap gap-2 pt-2">
+                  {ABOUT_LINKS.map((l) => (
+                    <a
+                      key={l.label}
+                      href={l.href}
+                      {...(l.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
+                      className="inline-flex items-center gap-2 rounded-full bg-surface px-3.5 py-2 text-[13px] font-medium text-fg transition-colors hover:bg-surface-2"
+                    >
+                      <l.icon className="size-3.5 text-muted" aria-hidden="true" />
+                      {l.label}
+                    </a>
+                  ))}
                 </div>
               </div>
 
               <div className="space-y-4">
-                <h3 className="text-[12px] font-medium text-[#A0A0A0] uppercase tracking-wider mb-2">
+                <h3 className="text-[12px] font-medium text-subtle uppercase tracking-wider mb-2">
                   Skills
                 </h3>
                 <div className="space-y-2">
@@ -307,8 +336,8 @@ function Home() {
                       key={skill.area}
                       className="flex items-baseline justify-between gap-3"
                     >
-                      <p className="text-[15px] text-gray-900">{skill.area}</p>
-                      <span className="text-[13px] text-gray-400 text-right">
+                      <p className="text-[15px] text-fg">{skill.area}</p>
+                      <span className="text-[13px] text-subtle text-right">
                         {skill.items}
                       </span>
                     </div>
@@ -317,7 +346,7 @@ function Home() {
               </div>
 
               <div className="space-y-4">
-                <h3 className="text-[12px] font-medium text-[#A0A0A0] uppercase tracking-wider mb-2">
+                <h3 className="text-[12px] font-medium text-subtle uppercase tracking-wider mb-2">
                   Experience
                 </h3>
                 <div className="space-y-2">
@@ -353,11 +382,11 @@ function Home() {
                       key={job.org}
                       className="flex items-baseline justify-between gap-3"
                     >
-                      <p className="text-[15px] text-gray-900">
+                      <p className="text-[15px] text-fg">
                         {job.role}{" "}
-                        <span className="text-gray-500">· {job.org}</span>
+                        <span className="text-muted">· {job.org}</span>
                       </p>
-                      <span className="text-[13px] text-gray-400 shrink-0">
+                      <span className="text-[13px] text-subtle shrink-0">
                         {job.dates}
                       </span>
                     </div>
@@ -366,14 +395,14 @@ function Home() {
               </div>
 
               <div className="space-y-4">
-                <h3 className="text-[12px] font-medium text-[#A0A0A0] uppercase tracking-wider mb-2">
+                <h3 className="text-[12px] font-medium text-subtle uppercase tracking-wider mb-2">
                   Kind words
                 </h3>
                 <div className="space-y-6">
                   {TESTIMONIALS.map((t) => (
                     <div key={t.name}>
-                      <p className="text-[15px] text-gray-900">"{t.quote}"</p>
-                      <span className="text-[13px] text-gray-400">
+                      <p className="text-[15px] text-fg">"{t.quote}"</p>
+                      <span className="text-[13px] text-subtle">
                         {t.name}
                       </span>
                     </div>
@@ -385,17 +414,17 @@ function Home() {
           <section
             hidden={activeTab !== "Contact"}
             className="animate-in fade-in slide-in-from-bottom-2 duration-500">
-              <h3 className="text-[12px] font-medium text-[#A0A0A0] uppercase tracking-wider mb-6">
+              <h3 className="text-[12px] font-medium text-subtle uppercase tracking-wider mb-6">
                 Contact
               </h3>
-              <p className="text-[16px] text-[#4A4A4A] leading-relaxed mb-8 max-w-[46ch]">
+              <p className="text-[15px] text-body leading-relaxed mb-8 max-w-[46ch]">
                 Have a project in mind? Book a quick intro call, or send a
                 short note about what you're building and when you need it
                 live.
               </p>
 
-              <ul className="border-t border-gray-100 mb-12">
-                <li className="border-b border-gray-100">
+              <ul className="border-t border-line mb-12">
+                <li className="border-b border-line">
                   <a
                     href={BOOKING_URL}
                     target="_blank"
@@ -403,18 +432,18 @@ function Home() {
                     className="flex items-center justify-between gap-4 py-4 group"
                   >
                     <span className="text-[15px] font-medium">Book a call</span>
-                    <span className="flex items-center gap-2 text-[14px] text-gray-500 group-hover:text-black transition-colors">
+                    <span className="flex items-center gap-2 text-[14px] text-muted group-hover:text-fg transition-colors">
                       15 min on Cal.com
                       <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                     </span>
                   </a>
                 </li>
-                <li className="border-b border-gray-100 flex items-center justify-between gap-4 py-4">
+                <li className="border-b border-line flex items-center justify-between gap-4 py-4">
                   <span className="text-[15px] font-medium">Email</span>
-                  <span className="flex items-center gap-3 text-[14px] text-gray-500 min-w-0">
+                  <span className="flex items-center gap-3 text-[14px] text-muted min-w-0">
                     <a
                       href={`mailto:${EMAIL}`}
-                      className="hover:text-black transition-colors truncate"
+                      className="hover:text-fg transition-colors truncate"
                     >
                       {EMAIL}
                     </a>
@@ -423,7 +452,7 @@ function Home() {
                       onClick={copyEmail}
                       aria-label={copied ? "Email copied" : "Copy email"}
                       title={copied ? "Copied" : "Copy email"}
-                      className="shrink-0 hover:text-black transition-colors"
+                      className="shrink-0 hover:text-fg transition-colors"
                     >
                       {copied ? (
                         <Check className="w-4 h-4" />
@@ -435,12 +464,12 @@ function Home() {
                 </li>
               </ul>
 
-              <h3 className="text-[12px] font-medium text-[#A0A0A0] uppercase tracking-wider mb-2">
+              <h3 className="text-[12px] font-medium text-subtle uppercase tracking-wider mb-2">
                 Elsewhere
               </h3>
-              <ul className="border-t border-gray-100">
+              <ul className="border-t border-line">
                 {SOCIALS.map((s) => (
-                  <li key={s.label} className="border-b border-gray-100">
+                  <li key={s.label} className="border-b border-line">
                     <a
                       href={s.href}
                       target="_blank"
@@ -448,7 +477,7 @@ function Home() {
                       className="flex items-center justify-between py-4 group"
                     >
                       <span className="text-[15px] font-medium">{s.label}</span>
-                      <span className="flex items-center gap-2 text-[14px] text-gray-500 group-hover:text-black transition-colors">
+                      <span className="flex items-center gap-2 text-[14px] text-muted group-hover:text-fg transition-colors">
                         {s.handle}
                         <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                       </span>
@@ -464,12 +493,12 @@ function Home() {
               <button
                 type="button"
                 onClick={() => handleTabChange("Contact")}
-                className="bg-[#F2F2F1] rounded-[16px] sm:rounded-[24px] p-6 sm:p-8 relative min-h-[200px] flex flex-col group cursor-pointer hover:bg-[#E5E5E4] transition-colors text-left w-full"
+                className="bg-surface rounded-[16px] sm:rounded-[24px] p-6 sm:p-8 relative min-h-[200px] flex flex-col group cursor-pointer hover:bg-surface-2 transition-colors text-left w-full"
               >
-                <span className="text-[14px] text-gray-500 mb-2 font-normal">
+                <span className="text-[14px] text-muted mb-2 font-normal">
                   Get in touch
                 </span>
-                <h3 className="text-2xl font-medium">Book a call or email</h3>
+                <h3 className="text-[18px] font-medium tracking-tight">Book a call or email</h3>
                 <div className="absolute bottom-6 right-6">
                   <ArrowUpRight className="w-8 h-8 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
                 </div>
@@ -480,12 +509,12 @@ function Home() {
               <button
                 type="button"
                 onClick={() => handleTabChange("About")}
-                className="bg-[#F2F2F1] rounded-[16px] sm:rounded-[24px] p-6 sm:p-8 relative min-h-[200px] flex flex-col group cursor-pointer hover:bg-[#E5E5E4] transition-colors text-left w-full"
+                className="bg-surface rounded-[16px] sm:rounded-[24px] p-6 sm:p-8 relative min-h-[200px] flex flex-col group cursor-pointer hover:bg-surface-2 transition-colors text-left w-full"
               >
-                <span className="text-[14px] text-gray-500 mb-2 font-normal">
+                <span className="text-[14px] text-muted mb-2 font-normal">
                   My Story
                 </span>
-                <h3 className="text-2xl font-medium">Read about me</h3>
+                <h3 className="text-[18px] font-medium tracking-tight">Read about me</h3>
                 <div className="absolute bottom-6 right-6">
                   <ArrowUpRight className="w-8 h-8 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
                 </div>
@@ -496,12 +525,12 @@ function Home() {
               <button
                 type="button"
                 onClick={() => handleTabChange("Work")}
-                className="bg-[#F2F2F1] rounded-[16px] sm:rounded-[24px] p-6 sm:p-8 relative min-h-[200px] flex flex-col group cursor-pointer hover:bg-[#E5E5E4] transition-colors text-left w-full"
+                className="bg-surface rounded-[16px] sm:rounded-[24px] p-6 sm:p-8 relative min-h-[200px] flex flex-col group cursor-pointer hover:bg-surface-2 transition-colors text-left w-full"
               >
-                <span className="text-[14px] text-gray-500 mb-2 font-normal">
+                <span className="text-[14px] text-muted mb-2 font-normal">
                   Portfolio
                 </span>
-                <h3 className="text-2xl font-medium">View my work</h3>
+                <h3 className="text-[18px] font-medium tracking-tight">View my work</h3>
                 <div className="absolute bottom-6 right-6">
                   <ArrowUpRight className="w-8 h-8 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
                 </div>
@@ -511,20 +540,20 @@ function Home() {
         </div>
 
         {/* Footer */}
-        <footer className="mt-20 pt-8 border-t border-gray-100 flex flex-col sm:flex-row justify-between items-center text-sm text-gray-500 relative z-10">
+        <footer className="mt-20 pt-8 border-t border-line flex flex-col sm:flex-row justify-between items-center text-sm text-muted relative z-10">
           <p>Ariyibi Tomiwa &copy; 2026</p>
           <div className="flex items-center gap-5 mt-2 sm:mt-0">
             <a
               href={BOOKING_URL}
               target="_blank"
               rel="noreferrer"
-              className="hover:text-black transition-colors"
+              className="hover:text-fg transition-colors"
             >
               Book a call
             </a>
             <a
               href={`mailto:${EMAIL}`}
-              className="hover:text-black transition-colors"
+              className="hover:text-fg transition-colors"
             >
               {EMAIL}
             </a>
@@ -545,7 +574,7 @@ function Home() {
             <div className="absolute -top-20 left-1/2 -translate-x-1/2">
               <button
                 onClick={() => setIsLightboxOpen(false)}
-                className="w-12 h-12 bg-white rounded-full flex items-center justify-center text-black hover:scale-105 transition-transform"
+                className="w-12 h-12 bg-bg rounded-full flex items-center justify-center text-fg hover:scale-105 transition-transform"
               >
                 <X className="w-6 h-6" />
               </button>
