@@ -1,0 +1,113 @@
+.ui-tabs {
+  --tabs-bg: var(--surface);
+  --tabs-highlight: var(--bg);
+  --tabs-fg: var(--muted);
+  --tabs-fg-active: var(--fg);
+  --tabs-radius: 12px;
+  --tabs-inner-radius: 9px;
+  --tabs-pad: 4px;
+  --tabs-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --tabs-duration: 0.38s;
+  --tabs-x: 0px;
+  --tabs-w: 0px;
+
+  position: relative;
+  display: inline-flex;
+  padding: var(--tabs-pad);
+  border-radius: var(--tabs-radius);
+  background: var(--tabs-bg);
+  isolation: isolate;
+}
+@media (min-width: 640px) {
+  .ui-tabs {
+    --tabs-radius: 16px;
+    --tabs-inner-radius: 12px;
+  }
+}
+
+.ui-tabs-highlight {
+  position: absolute;
+  top: var(--tabs-pad);
+  bottom: var(--tabs-pad);
+  left: 0;
+  width: var(--tabs-w);
+  transform: translateX(var(--tabs-x));
+  border-radius: var(--tabs-inner-radius);
+  background: var(--tabs-highlight);
+  box-shadow:
+    0 1px 2px color-mix(in srgb, black 10%, transparent),
+    0 0 0 0.5px color-mix(in srgb, var(--fg) 6%, transparent);
+  z-index: -1;
+}
+.ui-tabs[data-ready] .ui-tabs-highlight {
+  transition:
+    transform var(--tabs-duration) var(--tabs-ease),
+    width var(--tabs-duration) var(--tabs-ease);
+}
+
+.ui-tab {
+  display: inline-grid;
+  padding: 10px 24px;
+  border: 0;
+  border-radius: var(--tabs-inner-radius);
+  background: transparent;
+  color: var(--tabs-fg);
+  font-size: 14px;
+  line-height: 1.2;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.2s var(--tabs-ease);
+}
+@media (min-width: 640px) {
+  .ui-tab {
+    padding-inline: 32px;
+  }
+}
+.ui-tab:hover,
+.ui-tab[data-active] {
+  color: var(--tabs-fg-active);
+}
+.ui-tab:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--fg) 50%, transparent);
+  outline-offset: 2px;
+}
+
+/* Two copies of the label share one grid cell: the bold one only holds width. */
+.ui-tab-label {
+  grid-area: 1 / 1;
+  font-weight: 400;
+}
+.ui-tab-label[data-weight="bold"] {
+  font-weight: 500;
+  visibility: hidden;
+}
+.ui-tab[data-active] .ui-tab-label:not([data-weight]) {
+  font-weight: 500;
+}
+
+/* Panels: a crisp entrance when a tab is shown. */
+.ui-tabpanel:not([hidden]) {
+  animation: ui-panel-in 0.4s cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@keyframes ui-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.99);
+    filter: blur(3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-tabs[data-ready] .ui-tabs-highlight,
+  .ui-tab {
+    transition: none;
+  }
+  .ui-tabpanel:not([hidden]) {
+    animation: ui-panel-fade 0.15s linear both;
+  }
+  @keyframes ui-panel-fade {
+    from {
+      opacity: 0;
+    }
+  }
+}

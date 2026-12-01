@@ -1,0 +1,131 @@
+.ctl-group {
+  --ctl-size: 32px;
+  --ctl-icon: 14px;
+  --ctl-bg: var(--surface);
+  --ctl-bg-hover: var(--surface-2);
+  --ctl-fg: var(--muted);
+  --ctl-fg-active: var(--fg);
+  --ctl-knob: var(--bg);
+  --ctl-travel: 24px;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 50;
+}
+@media (min-width: 768px) {
+  .ctl-group:not([data-inline]) {
+    top: 24px;
+    right: 24px;
+  }
+}
+.ctl-group[data-inline] {
+  position: static;
+}
+
+.ctl {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  height: var(--ctl-size);
+  border: 0;
+  border-radius: 999px;
+  background: var(--ctl-bg);
+  color: var(--ctl-fg);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.2s cubic-bezier(0.23, 1, 0.32, 1),
+    color 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.ctl:hover {
+  background: var(--ctl-bg-hover);
+  color: var(--ctl-fg-active);
+}
+.ctl:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--fg) 55%, transparent);
+  outline-offset: 2px;
+}
+
+.ctl-round {
+  width: var(--ctl-size);
+}
+.ctl-round[data-phase="playing"] {
+  color: var(--ctl-fg-active);
+}
+.ctl-round[data-phase="loading"] {
+  cursor: progress;
+}
+
+/* Icons are stacked in one grid cell so swaps never shift the layout. */
+.ctl-icon {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+}
+.ctl-icon svg {
+  width: var(--ctl-icon);
+  height: var(--ctl-icon);
+}
+
+.ctl-switch {
+  width: calc(var(--ctl-size) + var(--ctl-travel));
+  padding: 4px;
+  justify-items: start;
+}
+.ctl-switch-knob {
+  display: grid;
+  place-items: center;
+  width: calc(var(--ctl-size) - 8px);
+  height: calc(var(--ctl-size) - 8px);
+  border-radius: 999px;
+  background: var(--ctl-knob);
+  color: var(--ctl-fg-active);
+  box-shadow:
+    0 1px 2px color-mix(in srgb, black 18%, transparent),
+    0 0 0 0.5px color-mix(in srgb, var(--fg) 8%, transparent);
+}
+
+.ctl-breath {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid color-mix(in srgb, var(--fg) 35%, transparent);
+  pointer-events: none;
+}
+
+.ctl-spinner {
+  width: var(--ctl-icon);
+  height: var(--ctl-icon);
+  border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-top-color: currentColor;
+  animation: ctl-spin 0.8s linear infinite;
+}
+@keyframes ctl-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ctl-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ctl,
+  .ctl-switch-knob {
+    transition: none;
+  }
+  .ctl-spinner {
+    animation-duration: 2s;
+  }
+}

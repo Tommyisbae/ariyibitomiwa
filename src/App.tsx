@@ -1,8 +1,10 @@
-import { ArrowUpRight, CalendarDays, Check, Copy, Linkedin, Mail, X } from "lucide-react";
-import { lazy, Suspense, useLayoutEffect, useRef, useState } from "react";
+import { ArrowUpRight, CalendarDays, Check, Copy, Linkedin, Mail } from "lucide-react";
+import { lazy, Suspense, useCallback, useLayoutEffect, useRef, useState } from "react";
 import Picture from "./Picture";
 
 const CaseStudyRoute = lazy(() => import("./CaseStudyPage"));
+import Tabs, { panelId, tabId } from "./Tabs";
+import Lightbox from "./Lightbox";
 const Controls = lazy(() => import("./Controls"));
 import CoverVideo from "./CoverVideo";
 
@@ -74,6 +76,9 @@ const ABOUT_LINKS = [
   { label: "Mail", href: `mailto:${EMAIL}`, icon: Mail },
   { label: "Book a call", href: BOOKING_URL, icon: CalendarDays },
 ];
+
+const TABS = ["Work", "About", "Contact"] as const;
+type Tab = (typeof TABS)[number];
 
 const PROJECTS = [
   {
@@ -172,8 +177,9 @@ export default function App() {
 }
 
 function Home() {
-  const [activeTab, setActiveTab] = useState("Work");
+  const [activeTab, setActiveTab] = useState<Tab>("Work");
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+  const closeLightbox = useCallback(() => setIsLightboxOpen(false), []);
   const [copied, setCopied] = useState(false);
   const copyEmail = async () => {
     try {
@@ -194,7 +200,7 @@ function Home() {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, [activeTab]);
 
-  const handleTabChange = (tab: string) => setActiveTab(tab);
+  const handleTabChange = (tab: Tab) => setActiveTab(tab);
 
   return (
     <div className="min-h-screen bg-bg relative">
@@ -216,8 +222,10 @@ function Home() {
       <main className="max-w-[620px] mx-auto px-6 py-16 md:py-24">
         {/* Profile Header */}
         <section className="flex flex-col items-center text-center mb-12 relative z-10">
-          <div
-            className="w-[88px] h-[88px] rounded-[20px] sm:rounded-[26px] overflow-hidden mb-4 border-[4px] border-transparent hover:border-[#AAB9FF] cursor-pointer transition-colors duration-200"
+          <button
+            type="button"
+            aria-label="Enlarge photo of Ariyibi Tomiwa"
+            className="w-[88px] h-[88px] rounded-[20px] sm:rounded-[26px] overflow-hidden mb-4 border-[4px] border-transparent hover:border-[#AAB9FF] focus-visible:border-[#AAB9FF] outline-none cursor-pointer transition-colors duration-200 active:scale-[0.97] transition-transform"
             onClick={() => setIsLightboxOpen(true)}
           >
             <img
@@ -228,7 +236,7 @@ function Home() {
               fetchPriority="high"
               className="w-full h-full object-cover"
             />
-          </div>
+          </button>
           <h1 className="text-[22px] font-medium tracking-[-0.02em] mb-1.5">Ariyibi Tomiwa</h1>
           <div className="flex items-center text-[14px] text-muted">
             <span className="text-balance">Design Engineer • AI Interfaces, Web Apps & Launch Sites</span>
@@ -237,28 +245,24 @@ function Home() {
 
         {/* Navigation Wrapper */}
         <section className="flex justify-center mb-16">
-          <div className="inline-flex bg-surface p-1 rounded-[12px] sm:rounded-[16px]">
-            {["Work", "About", "Contact"].map((tab) => (
-              <button
-                key={tab}
-                onClick={() => handleTabChange(tab)}
-                className={`px-6 sm:px-8 py-2.5 rounded-[8px] sm:rounded-[12px] text-[14px] transition-colors ${
-                  activeTab === tab
-                    ? "bg-bg text-fg font-medium shadow-sm"
-                    : "text-muted font-normal hover:text-fg"
-                }`}
-              >
-                {tab}
-              </button>
-            ))}
-          </div>
+          <Tabs
+            tabs={TABS}
+            value={activeTab}
+            onChange={handleTabChange}
+            idPrefix="home"
+            label="Portfolio sections"
+          />
         </section>
 
         {/* Main Content Area */}
         <div className="space-y-16">
           <section
             hidden={activeTab !== "Work"}
-            className="space-y-16">
+            role="tabpanel"
+            id={panelId("home", "Work")}
+            aria-labelledby={tabId("home", "Work")}
+            tabIndex={0}
+            className="ui-tabpanel space-y-16">
               {PROJECTS.map((project, index) => (
                 <a
                   href={`/work/${project.caseStudy}`}
@@ -301,7 +305,11 @@ function Home() {
 
           <section
             hidden={activeTab !== "About"}
-            className="space-y-12 text-[15px] text-body leading-relaxed">
+            role="tabpanel"
+            id={panelId("home", "About")}
+            aria-labelledby={tabId("home", "About")}
+            tabIndex={0}
+            className="ui-tabpanel space-y-12 text-[15px] text-body leading-relaxed">
               <div className="space-y-5 leading-[1.75]">
                 <p>I’m a design engineer based in Lagos, Nigeria.</p>
                 <p>
@@ -444,7 +452,11 @@ function Home() {
 
           <section
             hidden={activeTab !== "Contact"}
-            className="animate-in fade-in slide-in-from-bottom-2 duration-500">
+            role="tabpanel"
+            id={panelId("home", "Contact")}
+            aria-labelledby={tabId("home", "Contact")}
+            tabIndex={0}
+            className="ui-tabpanel">
               <h3 className="text-[12px] font-medium text-subtle uppercase tracking-wider mb-6">
                 Contact
               </h3>
@@ -592,36 +604,20 @@ function Home() {
         </footer>
       </main>
 
-      {/* Lightbox Overlay */}
-      {isLightboxOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-[#161616] flex items-center justify-center p-6 animate-in fade-in duration-200"
-          onClick={() => setIsLightboxOpen(false)}
-        >
-          <div
-            className="relative w-full max-w-sm"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="absolute -top-20 left-1/2 -translate-x-1/2">
-              <button
-                onClick={() => setIsLightboxOpen(false)}
-                className="w-12 h-12 bg-bg rounded-full flex items-center justify-center text-fg hover:scale-105 transition-transform"
-              >
-                <X className="w-6 h-6" />
-              </button>
-            </div>
-
-            <div className="w-full aspect-square rounded-full overflow-hidden">
-              <img
-                src="/img/avatar-344.webp"
-                alt="Ariyibi Tomiwa Enlarge"
-                loading="lazy"
-                className="w-full h-full object-cover object-top"
-              />
-            </div>
-          </div>
+      <Lightbox
+        open={isLightboxOpen}
+        onClose={closeLightbox}
+        label="Photo of Ariyibi Tomiwa"
+      >
+        <div className="w-full aspect-square rounded-full overflow-hidden">
+          <img
+            src="/img/avatar-344.webp"
+            alt="Ariyibi Tomiwa"
+            loading="lazy"
+            className="w-full h-full object-cover object-top"
+          />
         </div>
-      )}
+      </Lightbox>
     </div>
   );
 }

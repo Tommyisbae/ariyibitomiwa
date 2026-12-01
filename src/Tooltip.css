@@ -1,0 +1,24 @@
+.ui-tooltip {
+  --tooltip-bg: var(--fg);
+  --tooltip-fg: var(--bg);
+  --tooltip-radius: 10px;
+  --tooltip-max-width: 260px;
+
+  position: fixed;
+  z-index: 100;
+  max-width: var(--tooltip-max-width);
+  width: max-content;
+  padding: 7px 10px;
+  border-radius: var(--tooltip-radius);
+  background: var(--tooltip-bg);
+  color: var(--tooltip-fg);
+  border: 1px solid color-mix(in srgb, var(--tooltip-fg) 10%, transparent);
+  box-shadow:
+    0 1px 2px color-mix(in srgb, black 12%, transparent),
+    0 8px 24px -6px color-mix(in srgb, black 25%, transparent);
+  font-size: 12px;
+  line-height: 1.4;
+  pointer-events: none;
+  will-change: transform, opacity, filter;
+  -webkit-tap-highlight-color: transparent;
+}
