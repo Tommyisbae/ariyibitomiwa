@@ -97,7 +97,7 @@ function Home() {
         href="https://experts.webflow.com/profile/ariyibi-tomiwa"
         target="_blank"
         rel="noreferrer"
-        className="fixed right-3 bottom-3 md:right-5 md:bottom-5 z-50 group opacity-90 hover:opacity-100 transition-opacity"
+        className="hidden md:block fixed right-5 bottom-5 z-50 group opacity-90 hover:opacity-100 transition-opacity"
       >
         <img
           src="/certified_partner_badge_white.avif"
@@ -202,16 +202,16 @@ function Home() {
               <div className="space-y-5 leading-[1.75]">
                 <p>I’m a design engineer based in Lagos, Nigeria.</p>
                 <p>
-                  I love designing and building websites that feel considered
-                  from the first scroll to the last line of code. I care about
-                  the details most people never notice: clean structure, a CMS a
-                  team can actually run, and motion that earns its place.
+                  I design in Figma and build in code, so the small decisions I
+                  make in a design file are still there when the product ships.
                 </p>
                 <p>
-                  Recently, I built <a href="/work/riverlight" className={L}>Riverlight</a>, a
-                  brand system and website for a firm that backs service
-                  businesses, and <a href="/work/unmind" className={L}>Unmind</a>, an
-                  enterprise design system and 50+ page web platform.
+                  Recently, I designed and built{" "}
+                  <a href="/work/bragbook" className={L}>BragBook</a>, an AI career
+                  tracker, from its marketing site through to the web app. Before
+                  that, I built{" "}
+                  <a href="/work/unmind" className={L}>Unmind</a>’s enterprise
+                  design system and their 50+ page web platform.
                 </p>
                 <p>
                   Previously, I worked at <b className={B}>AssetIntel</b>,{" "}
@@ -219,13 +219,14 @@ function Home() {
                   and partnered with 15+ startups through{" "}
                   <a href="https://contra.com/ariyibi_tomiwa/work" target="_blank" rel="noreferrer" className={L}>Contra</a>, including
                   YC-backed <a href="/work/intryc" className={L}>Intryc</a> and AI consultancy{" "}
-                  <a href="/work/climb" className={L}>Climb</a>. My work spans brand systems,
-                  launch sites and CMS-driven web platforms.
+                  <a href="/work/climb" className={L}>Climb</a>. These days I build
+                  mostly in React and Next.js, and in Webflow or Framer when a
+                  marketing team needs to run the site themselves.
                 </p>
                 <p>
-                  I’m currently open to full-time design engineering roles and
-                  select freelance work, ideally with AI and SaaS teams who hold a
-                  high bar for craft and product quality.
+                  I’m open to full-time design engineering roles and the
+                  occasional freelance project, especially with AI and SaaS teams
+                  that care how their product feels.
                 </p>
                 <div className="flex flex-wrap gap-2 pt-2">
                   {ABOUT_LINKS.map((l) => (
@@ -248,24 +249,29 @@ function Home() {
                 </h3>
                 <div className="space-y-2">
                   {[
-                    { area: "Webflow", items: "Client-First, CMS, components" },
-                    { area: "Framer", items: "Sites, CMS, interactions" },
                     {
-                      area: "Design",
-                      items: "Figma, brand systems, design systems",
+                      area: "Frontend & UI",
+                      items: "Next.js, React, TypeScript, Tailwind CSS",
                     },
-                    { area: "Motion", items: "Webflow Interactions, GSAP" },
                     {
-                      area: "Integrations",
-                      items: "Wized, Memberstack, Xano, Shopify",
+                      area: "Motion & Craft",
+                      items: "Motion (Framer Motion), GSAP, interactive UI",
+                    },
+                    {
+                      area: "Backend & AI",
+                      items: "Go, Python, PostgreSQL, Claude / OpenAI APIs, AWS",
+                    },
+                    {
+                      area: "Design & Web",
+                      items: "Figma, Design Systems, Framer, Webflow",
                     },
                   ].map((skill) => (
                     <div
                       key={skill.area}
-                      className="flex items-baseline justify-between gap-3"
+                      className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3"
                     >
-                      <p className="text-[15px] text-fg">{skill.area}</p>
-                      <span className="text-[13px] text-subtle text-right">
+                      <p className="text-[15px] text-fg whitespace-nowrap">{skill.area}</p>
+                      <span className="text-[13px] text-subtle sm:text-right">
                         {skill.items}
                       </span>
                     </div>
@@ -280,8 +286,8 @@ function Home() {
                 <div className="space-y-2">
                   {[
                     {
-                      role: "Web Designer & Webflow Developer",
-                      org: "Freelance",
+                      role: "Design Engineer",
+                      org: "Independent",
                       dates: "2026 – Now",
                     },
                     {
@@ -473,7 +479,24 @@ function Home() {
 
         {/* Footer */}
         <footer className="mt-20 pt-8 border-t border-line flex flex-col sm:flex-row justify-between items-center text-sm text-muted relative z-10">
-          <p>Ariyibi Tomiwa &copy; 2026</p>
+          <div className="flex flex-col items-center gap-3 sm:items-start">
+            <p>Ariyibi Tomiwa &copy; 2026</p>
+            <a
+              href="https://experts.webflow.com/profile/ariyibi-tomiwa"
+              target="_blank"
+              rel="noreferrer"
+              className="md:hidden"
+            >
+              <img
+                src="/certified_partner_badge_white.avif"
+                alt="Certified Webflow Partner Badge"
+                width={480}
+                height={97}
+                loading="lazy"
+                className="h-[24px] w-auto"
+              />
+            </a>
+          </div>
           <div className="flex items-center gap-5 mt-2 sm:mt-0">
             <a
               href={BOOKING_URL}

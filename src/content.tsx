@@ -20,11 +20,6 @@ export const TESTIMONIALS = [
       "Professional, ethical Webflow designer that can deliver. Fast and pragmatic.",
     name: "Paulo C. Graça Moura, Quinta do Rapozinho",
   },
-  {
-    quote:
-      "His attention to detail and deep understanding of Webflow made the entire process seamless.",
-    name: "Octavian, design collaborator",
-  },
 ];
 export const BOOKING_URL = "https://cal.com/ariyibi-tomiwa/15min";
 export const SOCIALS = [
