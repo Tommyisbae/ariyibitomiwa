@@ -58,6 +58,13 @@ body {
     fill 0.5s ease !important;
 }
 
+/* Theme switch in browsers with View Transitions: a soft cross-fade. */
+.theme-fade::view-transition-old(root),
+.theme-fade::view-transition-new(root) {
+  animation-duration: 0.55s;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .theme-transition,
   .theme-transition * {

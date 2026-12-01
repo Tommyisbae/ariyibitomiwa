@@ -1,7 +1,9 @@
-// Generative ambient music, synthesised in the browser with Web Audio.
-// Solo piano: a rolling left-hand arpeggio with a stepwise melody on top.
-// Nothing to download, and it never loops on a seam because each bar
-// is written just ahead of time while it plays.
+// Generative solo piano: a rolling left-hand arpeggio with a stepwise melody
+// on top, played with recorded piano samples. It never loops on a seam
+// because each bar is written just ahead of time while it plays.
+//
+// Piano samples: Salamander Grand Piano by Alexander Holm, CC BY 3.0
+// (https://creativecommons.org/licenses/by/3.0/), trimmed and converted to mono.
 
 const BPM = 70;
 const BEAT = 60 / BPM;
@@ -17,7 +19,12 @@ const CHORDS = [
   { lh: [40, 47, 52, 56, 59, 56, 52, 47], rh: [64, 68, 71, 76, 80] }, // E
 ];
 
-const hz = (midi: number) => 440 * Math.pow(2, (midi - 69) / 12);
+// Recorded notes, every minor third from D#2 to A5. Others are pitched
+// from the nearest one, never more than a semitone and a half away.
+const SAMPLES: Record<string, number> = {
+  Ds2: 39, Fs2: 42, A2: 45, C3: 48, Ds3: 51, Fs3: 54, A3: 57, C4: 60,
+  Ds4: 63, Fs4: 66, A4: 69, C5: 72, Ds5: 75, Fs5: 78, A5: 81,
+};
 
 function impulse(ctx: BaseAudioContext, seconds: number, decay: number) {
   const rate = ctx.sampleRate;
@@ -39,6 +46,7 @@ export class AmbientEngine {
   private melody = 2;
   private nextBarTime = 0;
   private bus: GainNode;
+  private buffers: { midi: number; buffer: AudioBuffer }[] = [];
   readonly master: GainNode;
 
   constructor(readonly ctx: BaseAudioContext) {
@@ -47,14 +55,14 @@ export class AmbientEngine {
 
     const bus = ctx.createGain();
     const dry = ctx.createGain();
-    dry.gain.value = 0.75;
+    dry.gain.value = 0.9;
     const wet = ctx.createGain();
-    wet.gain.value = 0.45;
-    const verb = impulse(ctx, 3.5, 3);
+    wet.gain.value = 0.25;
+    const verb = impulse(ctx, 2.8, 3.5);
     const air = ctx.createBiquadFilter();
     air.type = "highshelf";
     air.frequency.value = 6000;
-    air.gain.value = -6;
+    air.gain.value = -3;
 
     bus.connect(dry).connect(air);
     bus.connect(verb).connect(wet).connect(air);
@@ -69,36 +77,40 @@ export class AmbientEngine {
     this.nextBarTime = at;
   }
 
-  private piano(midi: number, when: number, velocity: number, length = 5) {
+  async load(base = "/audio/piano/") {
+    if (this.buffers.length) return;
+    const entries = await Promise.all(
+      Object.entries(SAMPLES).map(async ([name, midi]) => {
+        const res = await fetch(`${base}${name}.mp3`);
+        const data = await res.arrayBuffer();
+        return { midi, buffer: await this.ctx.decodeAudioData(data) };
+      }),
+    );
+    this.buffers = entries.sort((a, b) => a.midi - b.midi);
+  }
+
+  private piano(midi: number, when: number, velocity: number, length = 3) {
+    if (!this.buffers.length) return;
     const { ctx } = this;
-    const f = hz(midi);
-    const env = ctx.createGain();
-    env.gain.setValueAtTime(0, when);
-    env.gain.linearRampToValueAtTime(velocity, when + 0.015);
-    env.gain.exponentialRampToValueAtTime(velocity * 0.3, when + 0.9);
-    env.gain.exponentialRampToValueAtTime(0.0001, when + length);
-
-    const tone = ctx.createBiquadFilter();
-    tone.type = "lowpass";
-    tone.frequency.setValueAtTime(Math.min(3800, f * 6), when);
-    tone.frequency.exponentialRampToValueAtTime(Math.max(450, f * 1.5), when + length);
-
-    const partials: [number, number][] = [
-      [1, 1],
-      [2, 0.22],
-      [3, 0.05],
-    ];
-    for (const [mult, amp] of partials) {
-      const osc = ctx.createOscillator();
-      osc.type = "sine";
-      osc.frequency.value = f * mult;
-      const g = ctx.createGain();
-      g.gain.value = amp;
-      osc.connect(g).connect(env);
-      osc.start(when);
-      osc.stop(when + length + 0.1);
+    let nearest = this.buffers[0];
+    for (const b of this.buffers) {
+      if (Math.abs(b.midi - midi) < Math.abs(nearest.midi - midi)) nearest = b;
     }
-    env.connect(tone).connect(this.bus);
+    const src = ctx.createBufferSource();
+    src.buffer = nearest.buffer;
+    src.playbackRate.value = Math.pow(2, (midi - nearest.midi) / 12);
+
+    // The recording carries the attack and decay; this only sets the level
+    // and lifts the "damper" smoothly when the note is released.
+    const env = ctx.createGain();
+    const level = velocity * 4.2;
+    env.gain.setValueAtTime(level, when);
+    env.gain.setValueAtTime(level, when + length);
+    env.gain.linearRampToValueAtTime(0, when + length + 0.35);
+
+    src.connect(env).connect(this.bus);
+    src.start(when);
+    src.stop(when + length + 0.4);
   }
 
   // Writes every bar that starts before `until`.
@@ -156,6 +168,7 @@ export class AmbientPiano {
     const ctx = this.ctx;
     const engine = this.engine!;
     await ctx.resume();
+    await engine.load();
     const now = ctx.currentTime;
     const g = engine.master.gain;
     g.cancelScheduledValues(now);

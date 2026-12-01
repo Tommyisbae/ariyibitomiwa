@@ -1,7 +1,12 @@
 import { AnimatePresence, LazyMotion, domAnimation, m as motion } from "motion/react";
 import { Moon, Music2, Sun, VolumeX } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import type { AmbientPiano } from "./ambient";
+
+type ViewTransitionDoc = Document & {
+  startViewTransition?: (update: () => void) => { finished: Promise<void> };
+};
 
 function useTheme() {
   const [dark, setDark] = useState(() =>
@@ -11,18 +16,34 @@ function useTheme() {
   const toggle = () => {
     const next = !dark;
     const root = document.documentElement;
-    root.classList.add("theme-transition");
-    root.classList.toggle("dark", next);
-    document
-      .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", next ? "#0e0e10" : "#ffffff");
+    const apply = () => {
+      root.classList.toggle("dark", next);
+      document
+        .querySelector('meta[name="theme-color"]')
+        ?.setAttribute("content", next ? "#0e0e10" : "#ffffff");
+      flushSync(() => setDark(next));
+    };
     try {
       localStorage.setItem("theme", next ? "dark" : "light");
     } catch {
       /* private mode: theme just won't persist */
     }
+
+    const doc = document as ViewTransitionDoc;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (doc.startViewTransition && !reduced) {
+      // Cross-fades the whole page, text and images included, in one step.
+      root.classList.add("theme-fade");
+      doc
+        .startViewTransition(apply)
+        .finished.finally(() => root.classList.remove("theme-fade"));
+      return;
+    }
+
+    // Older browsers: fade colours with CSS transitions instead.
+    root.classList.add("theme-transition");
+    apply();
     window.setTimeout(() => root.classList.remove("theme-transition"), 600);
-    setDark(next);
   };
 
   return { dark, toggle };
@@ -85,36 +106,45 @@ export function MusicToggle() {
   };
 
   return (
-    <button
-      type="button"
-      onClick={toggle}
-      aria-pressed={on}
-      aria-label={on ? "Turn music off" : "Play soft piano music"}
-      title={on ? "Turn music off" : "Play soft piano"}
-      className="relative grid size-8 place-items-center rounded-full bg-surface text-muted transition-colors hover:bg-surface-2 hover:text-fg"
-    >
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.span
-          key={on ? "on" : "off"}
-          initial={{ y: 6, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: -6, opacity: 0 }}
-          transition={{ duration: 0.18 }}
-          className="grid place-items-center"
-        >
-          {on ? <Music2 className="size-3.5 text-fg" /> : <VolumeX className="size-3.5" />}
-        </motion.span>
-      </AnimatePresence>
-      {on && (
-        <motion.span
-          aria-hidden="true"
-          className="absolute inset-0 rounded-full border border-fg/30"
-          initial={{ scale: 1, opacity: 0.6 }}
-          animate={{ scale: 1.35, opacity: 0 }}
-          transition={{ duration: 2.4, repeat: Infinity, ease: "easeOut" }}
-        />
-      )}
-    </button>
+    <div className="group relative">
+      <button
+        type="button"
+        onClick={toggle}
+        aria-pressed={on}
+        aria-label={on ? "Turn music off" : "Play soft piano music"}
+        aria-describedby="music-credit"
+        className="relative grid size-8 place-items-center rounded-full bg-surface text-muted transition-colors hover:bg-surface-2 hover:text-fg"
+      >
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.span
+            key={on ? "on" : "off"}
+            initial={{ y: 6, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: -6, opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="grid place-items-center"
+          >
+            {on ? <Music2 className="size-3.5 text-fg" /> : <VolumeX className="size-3.5" />}
+          </motion.span>
+        </AnimatePresence>
+        {on && (
+          <motion.span
+            aria-hidden="true"
+            className="absolute inset-0 rounded-full border border-fg/30"
+            initial={{ scale: 1, opacity: 0.6 }}
+            animate={{ scale: 1.35, opacity: 0 }}
+            transition={{ duration: 2.4, repeat: Infinity, ease: "easeOut" }}
+          />
+        )}
+      </button>
+      <span
+        id="music-credit"
+        role="tooltip"
+        className="pointer-events-none absolute right-0 top-full z-50 mt-2 w-max max-w-[240px] rounded-lg bg-fg px-3 py-2 text-[12px] leading-snug text-bg opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100"
+      >
+        Piano: Salamander Grand Piano by Alexander Holm, CC BY 3.0
+      </span>
+    </div>
   );
 }
 
