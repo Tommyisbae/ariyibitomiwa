@@ -57,7 +57,7 @@ function CaseStudyPage({ study }: { study: CaseStudy }) {
                   {section.bullets && <ul className="list-disc space-y-3 pl-5">{section.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}</ul>}
                 </div>
               </section>
-              {sectionIndex === study.sections.length - 1 && (
+              {sectionIndex === study.sections.length - 1 && study.currentCapture && (
                 <figure className="mt-12 md:mt-16">
                   <a href={study.currentCapture} target="_blank" rel="noreferrer" aria-label={`Open full-size ${study.title} website screenshot`} className="block overflow-hidden rounded-2xl border border-line-2">
                     <Picture src={study.currentCapture} alt={`${study.title} live website captured in November 2026`} loading="lazy" width={1265} height={712} sizes="(min-width: 1080px) 1000px, 100vw" className="block h-auto w-full" />

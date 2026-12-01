@@ -12,12 +12,82 @@ export type CaseStudy = {
   liveUrl: string;
   meta: { label: string; value: string }[];
   hero: string;
-  currentCapture: string;
+  currentCapture?: string;
   sections: CaseStudySection[];
   gallery: { src: string; caption: string }[];
 };
 
 export const CASE_STUDIES: CaseStudy[] = [
+  {
+    "slug": "bragbook",
+    "title": "BragBook",
+    "headline": "Designing and building an AI career tracker, from marketing site to web app.",
+    "summary": "I led design and development of BragBook’s marketing site and web app, a tool that helps tech professionals log their wins and turn them into review prep, résumé bullets and case studies with AI.",
+    "liveUrl": "https://bragbook.io/",
+    "meta": [
+      {
+        "label": "Role",
+        "value": "Lead design & development"
+      },
+      {
+        "label": "Scope",
+        "value": "Marketing site & web app"
+      },
+      {
+        "label": "Product",
+        "value": "AI accomplishment tracker"
+      },
+      {
+        "label": "Audience",
+        "value": "Designers, PMs, engineers, researchers"
+      }
+    ],
+    "hero": "/projects/bragbook.jpg",
+    "sections": [
+      {
+        "heading": "Overview",
+        "body": "BragBook is a brag document for tech professionals. People log wins as they happen, build a timeline of their work, and use AI to turn those notes into impact statements, self-reviews, résumé bullets and LinkedIn posts. I led the design and the development of both halves of the product: the marketing site that explains it, and the web app people use every week."
+      },
+      {
+        "heading": "The problem",
+        "body": "Most people keep their wins in a scattered Google Doc or Notion page, or don’t keep them at all, and then try to remember six months of work the night before a performance review. BragBook had to make logging a win take seconds, make the AI output feel like something you’d actually send, and explain a new category of tool to people who had never heard of a brag document."
+      },
+      {
+        "heading": "The web app",
+        "bullets": [
+          "A three-column dashboard: navigation on the left, the entry timeline in the middle, and filters, tools and statistics on the right, with a sidebar that collapses to icons when you want more room to read.",
+          "Entries, Collections and Drafts as tabs over one timeline, so organising work never means leaving the page.",
+          "Search plus filters by time period and tag, with tag counts in the menu so you can see at a glance what you’ve worked on most.",
+          "A Tools panel for the AI features: Generate Summary, Career Composer, CSV export and importing completed work from GitHub, Jira, Linear, Asana and Dovetail.",
+          "Total entries, weekly streak and a monthly activity grid, to make logging a habit rather than a chore.",
+          "Entry cards that keep the AI-written impact statement, tags and source link together, with copy, duplicate, edit and delete one click away."
+        ]
+      },
+      {
+        "heading": "The marketing site",
+        "bullets": [
+          "A hero that says what BragBook does in one line, with two clear next steps: try it free, or watch the demo.",
+          "A product preview straight after the hero, then four feature blocks (Capture, Generate, Import, Share), each with a short demo video instead of a static screenshot.",
+          "Sections on organisation, integrations, pricing, and security and privacy, answering the questions people ask before trusting a tool with their career history.",
+          "An FAQ and a set of comparison pages, guides and free tools that explain the category and bring in search traffic."
+        ]
+      },
+      {
+        "heading": "Outcome",
+        "body": "Both the marketing site and the web app are live at bragbook.io and app.bragbook.io, designed and built as one system so the product people sign up for looks and feels like the one they were promised."
+      }
+    ],
+    "gallery": [
+      {
+        "src": "/case-studies/bragbook.mp4",
+        "caption": "A walkthrough of the BragBook dashboard"
+      },
+      {
+        "src": "/case-studies/bragbook-filters.jpg",
+        "caption": "Filtering entries by tag, with counts in the menu"
+      }
+    ]
+  },
   {
     "slug": "riverlight",
     "title": "Riverlight",

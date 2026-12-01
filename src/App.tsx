@@ -4,6 +4,7 @@ import Picture from "./Picture";
 
 const CaseStudyRoute = lazy(() => import("./CaseStudyPage"));
 const Controls = lazy(() => import("./Controls"));
+import CoverVideo from "./CoverVideo";
 
 const EMAIL = "tomiwa@ariyibitomiwa.com";
 const TESTIMONIALS = [
@@ -75,6 +76,15 @@ const ABOUT_LINKS = [
 ];
 
 const PROJECTS = [
+  {
+    id: 9,
+    title: "BragBook",
+    caseStudy: "bragbook",
+    description: "Marketing Site & Web App for an AI Career Tracker",
+    coverUrl: "/projects/bragbook.jpg",
+    coverVideo: "/projects/bragbook-cover.mp4",
+    liveUrl: "https://bragbook.io/",
+  },
   {
     id: 0,
     title: "Riverlight",
@@ -249,22 +259,31 @@ function Home() {
           <section
             hidden={activeTab !== "Work"}
             className="space-y-16">
-              {PROJECTS.map((project) => (
+              {PROJECTS.map((project, index) => (
                 <a
                   href={`/work/${project.caseStudy}`}
                   key={project.id}
                   className="group cursor-pointer block"
                 >
                   <div className="relative mb-4 overflow-hidden rounded-none sm:rounded-[24px] bg-surface -mx-6 sm:mx-0">
-                    <Picture
-                      src={project.coverUrl}
-                      alt={project.title}
-                      width={1600}
-                      height={1000}
-                      loading={project.id < 2 ? "eager" : "lazy"}
-                      fetchPriority={project.id === 0 ? "high" : "auto"}
-                      className="w-full h-auto aspect-[16/10] block object-cover rounded-none sm:rounded-[24px] transition-transform duration-500 group-hover:scale-[1.02]"
-                    />
+                    {"coverVideo" in project && project.coverVideo ? (
+                      <CoverVideo
+                        src={project.coverVideo}
+                        poster={project.coverUrl.replace(/^\/projects\/(.+)\.\w+$/, "/img/projects/$1-1240.webp")}
+                        label={`${project.title} product walkthrough`}
+                        className="w-full h-auto aspect-[16/10] block object-cover rounded-none sm:rounded-[24px] transition-transform duration-500 group-hover:scale-[1.02]"
+                      />
+                    ) : (
+                      <Picture
+                        src={project.coverUrl}
+                        alt={project.title}
+                        width={1600}
+                        height={1000}
+                        loading={index < 2 ? "eager" : "lazy"}
+                        fetchPriority={index === 0 ? "high" : "auto"}
+                        className="w-full h-auto aspect-[16/10] block object-cover rounded-none sm:rounded-[24px] transition-transform duration-500 group-hover:scale-[1.02]"
+                      />
+                    )}
                   </div>
                   <div className="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
                     <h2 className="text-[16px] font-medium tracking-tight text-fg">
