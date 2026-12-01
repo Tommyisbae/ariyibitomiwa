@@ -1,5 +1,6 @@
-import { ArrowUpRight, CalendarDays, Check, Copy, Linkedin, Mail } from "lucide-react";
-import { lazy, Suspense, useCallback, useLayoutEffect, useRef, useState } from "react";
+import { ArrowUpRight, Check, Copy } from "lucide-react";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLinkInterception, usePath, useScrollOnRouteChange } from "./router";
 import Picture from "./Picture";
 
 const CaseStudyRoute = lazy(() => import("./CaseStudyPage"));
@@ -7,169 +8,46 @@ import Tabs, { panelId, tabId } from "./Tabs";
 import Lightbox from "./Lightbox";
 const Controls = lazy(() => import("./Controls"));
 import CoverVideo from "./CoverVideo";
-
-const EMAIL = "tomiwa@ariyibitomiwa.com";
-const TESTIMONIALS = [
-  {
-    quote: "Ariyibi is an absolute standout professional.",
-    name: "Sean Majumder, client",
-  },
-  {
-    quote:
-      "Clean, professional build, handled a complex CMS restructure well and took feedback on board.",
-    name: "Ed Perez, Max Performance",
-  },
-  {
-    quote:
-      "Professional, ethical Webflow designer that can deliver. Fast and pragmatic.",
-    name: "Paulo C. Graça Moura, Quinta do Rapozinho",
-  },
-  {
-    quote:
-      "His attention to detail and deep understanding of Webflow made the entire process seamless.",
-    name: "Octavian, design collaborator",
-  },
-];
-const BOOKING_URL = "https://cal.com/ariyibi-tomiwa/15min";
-const SOCIALS = [
-  {
-    label: "LinkedIn",
-    handle: "ariyibi-tomiwa",
-    href: "https://www.linkedin.com/in/ariyibi-tomiwa/",
-  },
-  {
-    label: "Contra",
-    handle: "ariyibi_tomiwa",
-    href: "https://contra.com/ariyibi_tomiwa/work",
-  },
-  { label: "X", handle: "@tommy_is_bae", href: "https://x.com/tommy_is_bae" },
-];
+import {
+  ABOUT_LINKS,
+  BOOKING_URL,
+  EMAIL,
+  PROJECTS,
+  SOCIALS,
+  TABS,
+  TESTIMONIALS,
+  type Tab,
+} from "./content";
 
 const L =
   "font-medium text-fg underline decoration-transparent underline-offset-4 transition-colors hover:decoration-current";
 const B = "font-medium text-fg";
 
-function XIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
-      <path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78L17.75 3Zm-1.08 16.2h1.7L7.4 4.73H5.58L16.67 19.2Z" />
-    </svg>
-  );
-}
 
-function ContraIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0.6 48.6 35.1 35.1" fill="currentColor" className={className} aria-hidden="true">
-      <path
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M 13.108906,54.659 C 11.42086,57.233245 9.2111482,59.435236 6.6246707,61.115545 4.798162,62.364352 2.7958233,63.379936 0.66145902,64.114871 v 0.589263 H 16.711083 V 48.646201 h -0.564886 c -0.739314,2.151752 -1.767889,4.172117 -3.037933,6.012799 z m 6.517106,-6.012799 v 16.126828 h 16.051522 v -0.589262 c -2.133722,-0.73479 -4.134761,-1.750505 -5.96327,-2.999311 -2.583879,-1.68031 -4.795547,-3.8823 -6.48349,-6.456546 -1.28362,-1.859993 -2.320558,-3.903552 -3.061916,-6.081709 z M 35.677534,67.534694 H 19.626012 v 16.126987 h 0.542846 c 0.741358,-2.177658 1.777566,-4.221757 3.061916,-6.081794 1.687943,-2.574246 3.900195,-4.77628 6.48349,-6.456487 1.828509,-1.249464 3.829548,-2.264507 5.96327,-2.999297 z M 16.711667,83.661681 V 67.60359 H 0.66210306 v 0.589408 c 2.13372024,0.73479 4.13670114,1.750417 5.96320984,2.999297 2.5858353,1.680208 4.7955471,3.882972 6.4842351,6.456487 1.270059,1.84077 2.297919,3.860493 3.037963,6.012169 h 0.564886 z"
-      />
-    </svg>
-  );
-}
-
-const ABOUT_LINKS = [
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/ariyibi-tomiwa/", icon: Linkedin },
-  { label: "Contra", href: "https://contra.com/ariyibi_tomiwa/work", icon: ContraIcon },
-  { label: "X", href: "https://x.com/tommy_is_bae", icon: XIcon },
-  { label: "Mail", href: `mailto:${EMAIL}`, icon: Mail },
-  { label: "Book a call", href: BOOKING_URL, icon: CalendarDays },
-];
-
-const TABS = ["Work", "About", "Contact"] as const;
-type Tab = (typeof TABS)[number];
-
-const PROJECTS = [
-  {
-    id: 9,
-    title: "BragBook",
-    caseStudy: "bragbook",
-    description: "Marketing Site & Web App for an AI Career Tracker",
-    coverUrl: "/projects/bragbook.jpg",
-    coverVideo: "/projects/bragbook-cover.mp4",
-    liveUrl: "https://bragbook.io/",
-  },
-  {
-    id: 0,
-    title: "Riverlight",
-    caseStudy: "riverlight",
-    description: "Brand System & Website for an Operator-Led Investment Firm",
-    coverUrl: "/projects/riverlight.jpg",
-    liveUrl: "https://www.riverlight.co/",
-  },
-  {
-    id: 1,
-    title: "Climb",
-    caseStudy: "climb",
-    description: "Design System & Web Platform for an AI Consultancy",
-    coverUrl: "/projects/climb.jpg",
-    liveUrl: "https://climb.ai/",
-  },
-  {
-    id: 8,
-    title: "Unmind",
-    caseStudy: "unmind",
-    description: "Enterprise Design System & 50+ Page Web Platform",
-    coverUrl: "/projects/unmind.avif",
-    liveUrl: "https://unmind.com/",
-  },
-  {
-    id: 2,
-    title: "Intryc AI",
-    caseStudy: "intryc",
-    description: "Brand & Product Launch Site for an AI QA Platform",
-    coverUrl: "/projects/intryc.jpg",
-    liveUrl: "https://www.intryc.com/",
-  },
-  {
-    id: 3,
-    title: "Tandem",
-    caseStudy: "tandem",
-    description: "CMS-Driven Property Platform for a Multifamily Real-Estate Firm",
-    coverUrl: "/projects/tandem.jpg",
-    liveUrl: "https://www.thetandemco.com/",
-  },
-  {
-    id: 4,
-    title: "TRACKSIDE",
-    caseStudy: "trackside",
-    description: "Live Events Platform & Booking Flow for Motorsport Hospitality",
-    coverUrl: "/projects/trackside.jpg",
-    liveUrl: "https://trackside.vip/",
-  },
-  {
-    id: 5,
-    title: "Mono AI",
-    caseStudy: "mono-ai",
-    description: "Product Launch Concept for an AI Productivity Tool",
-    coverUrl: "/projects/mono-ai.jpg",
-    liveUrl: "https://mono-ai-e3cdb7.webflow.io/",
-  },
-  {
-    id: 6,
-    title: "Cameron Gawley",
-    caseStudy: "cameron-gawley",
-    description: "Content Hub & Lead-Gen System for a DTC Growth Operator",
-    coverUrl: "/projects/cameron-gawley.jpg",
-    liveUrl: "https://www.camerongawley.com/",
-  },
-  {
-    id: 7,
-    title: "Haven Oaks",
-    caseStudy: "haven-oaks",
-    description: "Accessible Care Services Site, Designed & Shipped in One Week",
-    coverUrl: "/projects/haven-oaks.jpg",
-    liveUrl: "https://www.havenoakscareservices.com/",
-  },
-];
+const DEFAULT_TITLE = document.title;
+const DEFAULT_DESCRIPTION =
+  document.querySelector('meta[name="description"]')?.getAttribute("content") ?? "";
+// Kept between visits so Back from a case study returns to the same tab.
+let rememberedTab: Tab = "Work";
 
 export default function App() {
-  const match = window.location.pathname.match(/^\/work\/([^/]+)\/?$/);
+  const path = usePath();
+  useLinkInterception();
+  useScrollOnRouteChange(path);
+
+  // Fetch the case study code in the background so opening one is instant.
+  useEffect(() => {
+    const load = () => void import("./CaseStudyPage");
+    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };
+    if (w.requestIdleCallback) w.requestIdleCallback(load);
+    else window.setTimeout(load, 1500);
+  }, []);
+
+  const match = path.match(/^\/work\/([^/]+)\/?$/);
   if (match) {
     return (
       <Suspense fallback={<div className="min-h-screen bg-bg" />}>
-        <CaseStudyRoute slug={match[1]} />
+        <CaseStudyRoute key={match[1]} slug={match[1]} />
       </Suspense>
     );
   }
@@ -177,7 +55,16 @@ export default function App() {
 }
 
 function Home() {
-  const [activeTab, setActiveTab] = useState<Tab>("Work");
+  const [activeTab, setActiveTab] = useState<Tab>(rememberedTab);
+  useEffect(() => {
+    rememberedTab = activeTab;
+  }, [activeTab]);
+  useEffect(() => {
+    document.title = DEFAULT_TITLE;
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute("content", DEFAULT_DESCRIPTION);
+  }, []);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const closeLightbox = useCallback(() => setIsLightboxOpen(false), []);
   const [copied, setCopied] = useState(false);
@@ -215,6 +102,8 @@ function Home() {
         <img
           src="/certified_partner_badge_white.avif"
           alt="Certified Webflow Partner Badge"
+          width={480}
+          height={97}
           className="h-[26px] md:h-[28px] w-auto drop-shadow-sm group-hover:-translate-y-1 transition-transform duration-300 transform-gpu"
         />
       </a>
@@ -270,24 +159,24 @@ function Home() {
                   className="group cursor-pointer block"
                 >
                   <div className="relative mb-4 overflow-hidden rounded-none sm:rounded-[24px] bg-surface -mx-6 sm:mx-0">
-                    {"coverVideo" in project && project.coverVideo ? (
-                      <CoverVideo
-                        src={project.coverVideo}
-                        poster={project.coverUrl.replace(/^\/projects\/(.+)\.\w+$/, "/img/projects/$1-1240.webp")}
-                        label={`${project.title} product walkthrough`}
-                        className="w-full h-auto aspect-[16/10] block object-cover rounded-none sm:rounded-[24px] transition-transform duration-500 group-hover:scale-[1.02]"
-                      />
-                    ) : (
-                      <Picture
-                        src={project.coverUrl}
-                        alt={project.title}
-                        width={1600}
-                        height={1000}
-                        loading={index < 2 ? "eager" : "lazy"}
-                        fetchPriority={index === 0 ? "high" : "auto"}
-                        className="w-full h-auto aspect-[16/10] block object-cover rounded-none sm:rounded-[24px] transition-transform duration-500 group-hover:scale-[1.02]"
-                      />
-                    )}
+                    <div className="relative">
+                    <Picture
+                      src={project.coverUrl}
+                      alt={project.title}
+                      width={1600}
+                      height={1000}
+                      loading={index < 2 ? "eager" : "lazy"}
+                      fetchPriority={index === 0 ? "high" : "auto"}
+                      className="w-full h-auto aspect-[16/10] block object-cover rounded-none sm:rounded-[24px] transition-transform duration-500 group-hover:scale-[1.02]"
+                    />
+                      {"coverVideo" in project && project.coverVideo && (
+                        <CoverVideo
+                          src={project.coverVideo}
+                          label={`${project.title} product walkthrough`}
+                          className="w-full h-full object-cover"
+                        />
+                      )}
+                    </div>
                   </div>
                   <div className="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
                     <h2 className="text-[16px] font-medium tracking-tight text-fg">

@@ -1,31 +1,36 @@
 import { useEffect, useRef, useState } from "react";
 
-// A muted, looping video for a project card. The still image shows first;
+// A muted, looping video laid over a project card's still image. The still
+// (a normal responsive image) is what paints first; the video fades in on top
 // the video only downloads after the page has loaded and while the card is
 // on screen, and it stays as a still for people who prefer reduced motion.
 export default function CoverVideo({
   src,
-  poster,
   label,
   className = "",
 }: {
   src: string;
-  poster: string;
   label: string;
   className?: string;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [load, setLoad] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const visibleRef = useRef(false);
+
+  // Once the source is attached, start playing if the card is still on screen.
+  useEffect(() => {
+    if (load && visibleRef.current) ref.current?.play().catch(() => {});
+  }, [load]);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    let visible = false;
     let pageReady = document.readyState === "complete";
     const update = () => {
-      if (!visible || !pageReady) {
+      if (!visibleRef.current || !pageReady) {
         el.pause();
         return;
       }
@@ -39,7 +44,7 @@ export default function CoverVideo({
     window.addEventListener("load", onLoad);
     const io = new IntersectionObserver(
       ([entry]) => {
-        visible = entry.isIntersecting;
+        visibleRef.current = entry.isIntersecting;
         update();
       },
       { rootMargin: "200px 0px" },
@@ -55,13 +60,14 @@ export default function CoverVideo({
     <video
       ref={ref}
       src={load ? src : undefined}
-      poster={poster}
       muted
       loop
       playsInline
       preload="none"
       aria-label={label}
-      className={className}
+      onPlaying={() => setPlaying(true)}
+      data-playing={playing ? "" : undefined}
+      className={`${className} absolute inset-0 opacity-0 transition-opacity duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] data-[playing]:opacity-100`}
     />
   );
 }

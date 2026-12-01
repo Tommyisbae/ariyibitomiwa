@@ -6,6 +6,7 @@ import {
   useSpring,
   useTransform,
   useVelocity,
+  type MotionStyle,
 } from "motion/react";
 import {
   cloneElement,
@@ -194,7 +195,7 @@ export default function Tooltip({
                   top: placement?.y ?? -9999,
                   rotate: reduced ? 0 : lean,
                   transformOrigin: placement?.side === "top" ? "50% 100%" : "50% 0%",
-                } as CSSProperties
+                } as MotionStyle
               }
               initial={
                 reduced

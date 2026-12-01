@@ -25,12 +25,26 @@ export default function Picture({
   const local = src.match(LOCAL);
   if (local) {
     const base = `/img/${local[1]}/${local[2]}`;
-    const set = (ext: string) => `${base}-640.${ext} 640w, ${base}-1240.${ext} 1240w`;
+    const set = (ext: string) =>
+      `${base}-640.${ext} 640w, ${base}-960.${ext} 960w, ${base}-1240.${ext} 1240w`;
     return (
       <picture>
         <source type="image/avif" srcSet={set("avif")} sizes={sizes} />
         <source type="image/webp" srcSet={set("webp")} sizes={sizes} />
-        <img src={`${base}-1240.webp`} alt={alt} decoding="async" {...img} />
+        <img
+          src={`${base}-1240.webp`}
+          alt={alt}
+          decoding="async"
+          {...img}
+          onError={(e) => {
+            // If the small versions are missing, fall back to the original file.
+            const el = e.currentTarget;
+            if (el.dataset.fallback) return;
+            el.dataset.fallback = "1";
+            el.closest("picture")?.querySelectorAll("source").forEach((s) => s.remove());
+            el.src = src;
+          }}
+        />
       </picture>
     );
   }

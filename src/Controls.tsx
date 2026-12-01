@@ -6,7 +6,7 @@ import {
   useReducedMotion,
 } from "motion/react";
 import { Moon, Music2, Sun, VolumeX } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import type { AmbientPiano } from "./ambient";
 import { EASE_IN_OUT, SPRING_SETTLE, swap } from "./motionTokens";
@@ -109,40 +109,46 @@ const STATUS: Record<Phase, string> = {
   playing: "Music playing",
 };
 
+// One player for the whole site, outside any page, so the music keeps
+// playing when you move between the homepage and case studies.
+let player: AmbientPiano | null = null;
+let currentPhase: Phase = "idle";
+const phaseListeners = new Set<() => void>();
+const setPhase = (p: Phase) => {
+  currentPhase = p;
+  phaseListeners.forEach((l) => l());
+};
+const subscribePhase = (cb: () => void) => {
+  phaseListeners.add(cb);
+  return () => phaseListeners.delete(cb);
+};
+const usePhase = () => useSyncExternalStore(subscribePhase, () => currentPhase);
+
+async function toggleMusic() {
+  if (currentPhase === "loading") return;
+  if (currentPhase === "playing") {
+    player?.stop();
+    setPhase("idle");
+    return;
+  }
+  setPhase("loading");
+  try {
+    if (!player) {
+      const { AmbientPiano } = await import("./ambient");
+      player = new AmbientPiano();
+    }
+    await player.start();
+    setPhase("playing");
+  } catch {
+    setPhase("idle");
+  }
+}
+
 export function MusicToggle() {
-  const player = useRef<AmbientPiano | null>(null);
-  const mounted = useRef(true);
-  const [phase, setPhase] = useState<Phase>("idle");
+  const phase = usePhase();
   const reduced = useReducedMotion();
   const s = swap(reduced);
-
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-      player.current?.stop();
-    };
-  }, []);
-
-  const toggle = async () => {
-    if (phase === "loading") return;
-    if (phase === "playing") {
-      player.current?.stop();
-      setPhase("idle");
-      return;
-    }
-    setPhase("loading");
-    try {
-      if (!player.current) {
-        const { AmbientPiano } = await import("./ambient");
-        player.current = new AmbientPiano();
-      }
-      await player.current.start();
-      if (mounted.current) setPhase("playing");
-    } catch {
-      if (mounted.current) setPhase("idle");
-    }
-  };
+  const toggle = toggleMusic;
 
   const playing = phase === "playing";
 

@@ -8,7 +8,6 @@ import Picture from "./Picture";
 
 function CaseStudyPage({ study }: { study: CaseStudy }) {
   useEffect(() => {
-    window.scrollTo(0, 0);
     document.title = `${study.title} case study | Ariyibi Tomiwa`;
     const description = document.querySelector('meta[name="description"]');
     description?.setAttribute("content", study.summary);
@@ -35,7 +34,7 @@ function CaseStudyPage({ study }: { study: CaseStudy }) {
         </header>
 
         <figure className="mb-12 overflow-hidden rounded-2xl bg-surface md:rounded-3xl">
-          <Picture src={study.hero} alt={`${study.title} project overview`} fetchPriority="high" sizes="(min-width: 1080px) 1000px, 100vw" className="block h-auto w-full" />
+          <Picture src={study.hero} alt={`${study.title} project overview`} width={1600} height={1000} fetchPriority="high" sizes="(min-width: 1080px) 1000px, 100vw" className="block h-auto w-full" />
         </figure>
 
         <dl className="mb-16 grid grid-cols-2 gap-6 border-b border-line-2 pb-10 md:grid-cols-4">
